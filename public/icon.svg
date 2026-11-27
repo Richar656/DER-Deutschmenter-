@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DER Deutschmentor Icon">
+  <defs>
+    <linearGradient id="dmGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B28F2" />
+      <stop offset="100%" stop-color="#00C2FF" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#dmGrad)" />
+  <rect x="34" y="34" width="444" height="444" rx="88" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6" />
+  <g fill="#FFFFFF">
+    <!-- Bold geometric D -->
+    <path d="M98 156h64c62 0 102 38 102 100s-40 100-102 100H98V156zm38 36v128h26c40 0 64-24 64-64s-24-64-64-64h-26z" />
+    <!-- Bold geometric M -->
+    <path d="M292 356V156h38l48 86 48-86h38v200h-36V224l-42 74h-16l-42-74v132h-36z" />
+  </g>
+</svg>

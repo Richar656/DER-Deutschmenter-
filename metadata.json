@@ -1,0 +1,6 @@
+{
+  "name": "DER Deutschmentor",
+  "description": "DER Deutschmentor – Deutsch lernen. Ziele erreichen. Zukunft gestalten.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

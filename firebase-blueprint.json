@@ -1,0 +1,930 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Learner progression summary, preferences, and admin-managed plan flags (email/phone stored in private subcollection).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["en", "fr", "de"]
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "premium"]
+        },
+        "unlockedLevels": {
+          "type": "array",
+          "description": "CEFR levels manually or payment-unlocked for this learner (max 5)."
+        },
+        "currentLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "currentModule": {
+          "type": "integer"
+        },
+        "progressPct": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "timeSpentMinutes": {
+          "type": "integer"
+        },
+        "lastActivityAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "adminNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "goal", "preferredLang", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record (email, phone, provider) accessible only to owner and verified admins.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "email", "provider", "createdAt", "updatedAt"]
+    },
+    "DailyLesson": {
+      "title": "DailyLesson",
+      "description": "Completed lesson count for a specific local date (YYYY-MM-DD).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "lessons": {
+          "type": "integer",
+          "description": "Completed lesson count for that day (0-200)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "dateKey", "lessons", "updatedAt"]
+    },
+    "LearnedTopic": {
+      "title": "LearnedTopic",
+      "description": "Tracks whether a learner has completed a grammar topic or module.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topicKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "learned": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "topicKey", "learned", "updatedAt"]
+    },
+    "UserModuleProgress": {
+      "title": "UserModuleProgress",
+      "description": "Per-module lesson completion checklist and exercise accuracy score.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "moduleId": {
+          "type": "integer"
+        },
+        "moduleCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonsDone": {
+          "type": "array",
+          "description": "Completed chapter/lesson keys within this module (max 16)."
+        },
+        "allLessonsDone": {
+          "type": "boolean"
+        },
+        "exerciseScorePct": {
+          "type": "integer"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "level",
+        "moduleId",
+        "moduleCode",
+        "lessonsDone",
+        "allLessonsDone",
+        "exerciseScorePct",
+        "completed",
+        "updatedAt"
+      ]
+    },
+    "ExamSubmission": {
+      "title": "ExamSubmission",
+      "description": "4-skill checkpoint or final exam attempt with AI or Admin evaluation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "examType": {
+          "type": "string",
+          "enum": ["checkpoint", "final"]
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "checkpointNumber": {
+          "type": "integer"
+        },
+        "afterModuleId": {
+          "type": "integer"
+        },
+        "readingScore": {
+          "type": "integer"
+        },
+        "listeningScore": {
+          "type": "integer"
+        },
+        "writingPrompt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "writingText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "writingScore": {
+          "type": "integer"
+        },
+        "speakingPrompt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "speakingTranscript": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "speakingAudioDataUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 450000
+        },
+        "speakingScore": {
+          "type": "integer"
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ai_graded", "pending_review", "admin_graded"]
+        },
+        "writingComments": {
+          "type": "array"
+        },
+        "writingAdvice": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "speakingComments": {
+          "type": "array"
+        },
+        "speakingAdvice": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800
+        },
+        "adminComment": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "reviewedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "transferredToStudent": {
+          "type": "boolean"
+        },
+        "releasedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "certificateId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "emailStatus": {
+          "type": "string",
+          "enum": ["not_sent", "sent", "failed"]
+        },
+        "emailRecipient": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 254
+        },
+        "emailSentAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "emailError": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "userEmail",
+        "level",
+        "examType",
+        "checkpointNumber",
+        "afterModuleId",
+        "readingScore",
+        "listeningScore",
+        "writingPrompt",
+        "writingText",
+        "writingScore",
+        "speakingPrompt",
+        "speakingTranscript",
+        "speakingAudioDataUrl",
+        "speakingScore",
+        "totalScore",
+        "passed",
+        "status",
+        "writingComments",
+        "writingAdvice",
+        "speakingComments",
+        "speakingAdvice",
+        "adminComment",
+        "reviewedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verified DER Deutschmentor level or exam result certificate issued and transferred after Admin verification.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "level": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "examType": {
+          "type": "string",
+          "enum": ["checkpoint", "final"]
+        },
+        "checkpointNumber": {
+          "type": "integer"
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140
+        },
+        "certType": {
+          "type": "string",
+          "enum": ["level", "result"]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "certNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verifiedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "studentName", "level", "score", "certNumber", "submissionId", "issuedAt"]
+    },
+    "CourseSettings": {
+      "title": "CourseSettings",
+      "description": "Admin-configurable pass marks, retry cooldown, and pricing.",
+      "type": "object",
+      "properties": {
+        "modulePassMarkPct": { "type": "integer" },
+        "examPassMark": { "type": "integer" },
+        "retryDelayHours": { "type": "integer" },
+        "priceA1": { "type": "integer" },
+        "priceA2": { "type": "integer" },
+        "priceB1": { "type": "integer" },
+        "priceB2": { "type": "integer" },
+        "priceC1": { "type": "integer" },
+        "livePriceA1A2": { "type": "integer" },
+        "livePriceB1B2": { "type": "integer" },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "modulePassMarkPct",
+        "examPassMark",
+        "retryDelayHours",
+        "priceA1",
+        "priceA2",
+        "priceB1",
+        "priceB2",
+        "priceC1",
+        "livePriceA1A2",
+        "livePriceB1B2",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminDraft": {
+      "title": "AdminDraft",
+      "description": "Curriculum drafts, exam prompts, and announcements saved by verified admins.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["lesson", "grammar", "exam", "announcement", "general"]
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "ALL"]
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorUid",
+        "authorEmail",
+        "title",
+        "category",
+        "cefrLevel",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumGrant": {
+      "title": "PremiumGrant",
+      "description": "Role-based Premium course access grants managed by verified administrators.",
+      "type": "object",
+      "properties": {
+        "targetEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "grantedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "ALL"]
+        },
+        "roleTag": {
+          "type": "string",
+          "enum": ["admin", "instructor", "learner"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "targetEmail",
+        "grantedByUid",
+        "grantedByEmail",
+        "cefrLevel",
+        "roleTag",
+        "active",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumBooking": {
+      "title": "PremiumBooking",
+      "description": "Client Premium section bookings with generated license codes, Mobile Money payment status, and admin activation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "amountFcfa": {
+          "type": "integer",
+          "description": "Amount in FCFA matching level pricing."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["MTN_MOMO", "ORANGE_MONEY", "STRIPE"]
+        },
+        "transactionId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "licenseCode": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 24,
+          "pattern": "^DM-(A1|A2|B1|B2|C1)-[A-Z0-9]{4}-[A-Z0-9]{4}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "activated", "rejected"]
+        },
+        "adminNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "activatedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "lastNotifiedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reminderCount": {
+          "type": "integer",
+          "description": "Number of 5-minute admin notifications triggered while pending."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userName",
+        "cefrLevel",
+        "amountFcfa",
+        "paymentMethod",
+        "licenseCode",
+        "status",
+        "adminNote",
+        "activatedByUid",
+        "lastNotifiedAt",
+        "reminderCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamLessonModule": {
+      "title": "ExamLessonModule",
+      "description": "Admin-managed exam media & lesson modules linking MP3 audio tracks and PDF study documents to CEFR levels (A1-C1) and exam boards (Goethe/telc/ÖSD).",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "board": {
+          "type": "string",
+          "enum": ["goethe", "telc", "osd"]
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1"]
+        },
+        "skillModule": {
+          "type": "string",
+          "enum": ["lesen", "hoeren", "schreiben", "sprechen"]
+        },
+        "audioUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "audioTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "durationLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "pdfUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "pdfTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "pdfSizeLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "board",
+        "cefrLevel",
+        "skillModule",
+        "audioUrl",
+        "audioTitle",
+        "durationLabel",
+        "pdfUrl",
+        "pdfTitle",
+        "pdfSizeLabel",
+        "published",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppDownload": {
+      "title": "AppDownload",
+      "description": "Records when a learner installs or starts downloading the DER Deutschmentor PWA app so the admin receives real-time notifications.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["pwa_installed", "install_started"]
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios", "desktop", "unknown"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["banner", "topbar", "drawer", "store_badge", "browser_prompt"]
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["en", "fr", "de"]
+        },
+        "userAgent": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "acknowledgedByAdmin": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "userEmail",
+        "eventType",
+        "platform",
+        "source",
+        "lang",
+        "userAgent",
+        "acknowledgedByAdmin",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Learner profile, progress summary, and admin-managed plan."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private PII document for the learner (docId = info)."
+    },
+    "/users/{userId}/dailyLessons/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLesson" },
+      "description": "Daily completed lesson counts for the 7-day dashboard chart."
+    },
+    "/users/{userId}/learnedTopics/{topicKey}": {
+      "schema": { "$ref": "#/entities/LearnedTopic" },
+      "description": "Grammar topic and legacy completion flags."
+    },
+    "/users/{userId}/moduleProgress/{moduleCode}": {
+      "schema": { "$ref": "#/entities/UserModuleProgress" },
+      "description": "Strict step-by-step module lesson checklist and quiz score."
+    },
+    "/examSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/ExamSubmission" },
+      "description": "Checkpoint & Final exam 4-skill submissions with AI or Admin evaluation."
+    },
+    "/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Level completion certificates unlocked upon passing Final Exam."
+    },
+    "/courseSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/CourseSettings" },
+      "description": "Global Admin pass-mark, cooldown, and pricing settings (docId = global)."
+    },
+    "/adminDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/AdminDraft" },
+      "description": "Admin-only saved AI assistant curriculum and announcement drafts."
+    },
+    "/premiumGrants/{grantId}": {
+      "schema": { "$ref": "#/entities/PremiumGrant" },
+      "description": "Admin-managed Premium course access grants."
+    },
+    "/premiumBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/PremiumBooking" },
+      "description": "Learner Premium section bookings, Mobile Money and Stripe payment references, license codes, and activation status."
+    },
+    "/examLessonModules/{moduleId}": {
+      "schema": { "$ref": "#/entities/ExamLessonModule" },
+      "description": "Admin-managed lesson modules with MP3 audio and PDF study documents linked to CEFR level and exam board."
+    },
+    "/appDownloads/{downloadId}": {
+      "schema": { "$ref": "#/entities/AppDownload" },
+      "description": "PWA app install and download click events for real-time admin alerts."
+    }
+  }
+}
